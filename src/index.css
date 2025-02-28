@@ -1,0 +1,104 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 120 10% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 120 10% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 120 10% 10%;
+
+    --primary: 142 70% 35%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 120 30% 96%;
+    --secondary-foreground: 120 10% 10%;
+
+    --muted: 120 30% 96%;
+    --muted-foreground: 120 10% 40%;
+
+    --accent: 120 50% 92%;
+    --accent-foreground: 120 10% 10%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 120 20% 90%;
+    --input: 120 20% 90%;
+    --ring: 142 70% 35%;
+
+    --radius: 1rem;
+
+    --sidebar-background: 120 30% 98%;
+    --sidebar-foreground: 120 10% 20%;
+    --sidebar-primary: 142 70% 35%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 120 30% 94%;
+    --sidebar-accent-foreground: 120 10% 10%;
+    --sidebar-border: 120 20% 90%;
+    --sidebar-ring: 142 70% 35%;
+  }
+
+  .dark {
+    --background: 120 15% 8%;
+    --foreground: 0 0% 95%;
+
+    --card: 120 15% 10%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 120 15% 10%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 142 65% 40%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 120 20% 16%;
+    --secondary-foreground: 0 0% 95%;
+
+    --muted: 120 20% 16%;
+    --muted-foreground: 120 10% 70%;
+
+    --accent: 120 20% 16%;
+    --accent-foreground: 0 0% 95%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 95%;
+
+    --border: 120 20% 20%;
+    --input: 120 20% 20%;
+    --ring: 142 65% 40%;
+
+    --sidebar-background: 120 15% 12%;
+    --sidebar-foreground: 120 10% 90%;
+    --sidebar-primary: 142 65% 40%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 120 15% 18%;
+    --sidebar-accent-foreground: 120 10% 90%;
+    --sidebar-border: 120 15% 18%;
+    --sidebar-ring: 142 65% 40%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html, body {
+    @apply w-full h-full m-0 p-0 overflow-x-hidden;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  #root {
+    @apply min-h-screen w-full;
+  }
+}
