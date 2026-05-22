@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, Loader2, Utensils, UtensilsCrossed, Camera, FileText } from "lucide-react";
+import { Plus, Loader2, Utensils, UtensilsCrossed, Camera, FileText, ShoppingCart, Settings } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { NavigationBar } from "@/components/dashboard/NavigationBar";
 import { PageHeader } from "@/components/dashboard/PageHeader";
@@ -13,6 +13,7 @@ import { TextRecipeDialog } from "@/components/dashboard/TextRecipeDialog";
 import { RecipeDetailsDialog } from "@/components/dashboard/RecipeDetailsDialog";
 import { RecipeSharingButtons } from "@/components/dashboard/RecipeSharingButtons";
 import { supabase } from "@/integrations/supabase/client";
+import { loadList, saveList, mergeIngredients } from "@/lib/shopping-list";
 
 interface Recipe {
   id: string;
@@ -108,6 +109,21 @@ export default function Recipes() {
     setSelectedRecipe(recipe);
     setRecipeDetailsOpen(true);
   };
+
+  const handleAddToShoppingList = (recipe: Recipe) => {
+    const current = loadList(user?.id);
+    const before = current.length;
+    const updated = mergeIngredients(current, recipe.ingredients || [], recipe.title);
+    saveList(updated, user?.id);
+    const added = updated.length - before;
+    toast({
+      title: added > 0 ? "Added to shopping list" : "Already on your list",
+      description:
+        added > 0
+          ? `${added} new item${added === 1 ? "" : "s"} added from "${recipe.title}".`
+          : `Everything from "${recipe.title}" was already there.`,
+    });
+  };
   
   const handleSuccessfulAction = () => {
     // Force refresh by updating refresh key
@@ -118,7 +134,28 @@ export default function Recipes() {
   return (
     <div className="bg-background min-h-screen pb-20">
       {/* Header */}
-      <PageHeader title="Recipes" />
+      <PageHeader title="Recipes">
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate("/shopping-list")}
+            className="rounded-full"
+            aria-label="Shopping list"
+          >
+            <ShoppingCart className="h-5 w-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate("/settings")}
+            className="rounded-full"
+            aria-label="Settings"
+          >
+            <Settings className="h-5 w-5" />
+          </Button>
+        </div>
+      </PageHeader>
 
       <div className="px-6">
         {/* Add Recipe Options */}
@@ -177,10 +214,21 @@ export default function Recipes() {
                   </div>
                 </CardContent>
                 <CardFooter className="flex justify-between">
-                  <Button variant="outline" size="sm" onClick={() => handleViewRecipe(recipe)}>
-                    View Recipe
-                  </Button>
-                  <RecipeSharingButtons 
+                  <div className="flex items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={() => handleViewRecipe(recipe)}>
+                      View Recipe
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleAddToShoppingList(recipe)}
+                      className="flex items-center gap-1"
+                      aria-label="Add ingredients to shopping list"
+                    >
+                      <ShoppingCart className="h-4 w-4" /> Add
+                    </Button>
+                  </div>
+                  <RecipeSharingButtons
                     recipeId={recipe.id} 
                     recipeTitle={recipe.title} 
                     size="icon"
