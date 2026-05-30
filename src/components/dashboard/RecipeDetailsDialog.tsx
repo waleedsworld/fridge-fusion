@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { ChefHat } from "lucide-react";
 import { RecipeFlashCards } from "./RecipeFlashCards";
 import { RecipeSharingButtons } from "./RecipeSharingButtons";
 
@@ -25,7 +27,22 @@ interface RecipeDetailsDialogProps {
 export function RecipeDetailsDialog({ recipe, open, onOpenChange }: RecipeDetailsDialogProps) {
   if (!recipe) return null;
   
+  const navigate = useNavigate();
   const [currentTab, setCurrentTab] = useState<"ingredients" | "instructions" | "tutorial">("ingredients");
+
+  const startCookMode = () => {
+    onOpenChange(false);
+    navigate("/cook", {
+      state: {
+        recipe: {
+          title: recipe.title,
+          ingredients: recipe.ingredients,
+          steps: recipe.steps,
+          image_url: recipe.image_url,
+        },
+      },
+    });
+  };
   
   // Reset to ingredients view when a new recipe is opened
   useEffect(() => {
@@ -116,9 +133,14 @@ export function RecipeDetailsDialog({ recipe, open, onOpenChange }: RecipeDetail
             recipeTitle={recipe.title} 
             variant="ghost"
           />
-          <Button onClick={() => onOpenChange(false)}>
-            Close
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" className="gap-1.5" onClick={startCookMode}>
+              <ChefHat className="h-4 w-4" /> Cook Mode
+            </Button>
+            <Button onClick={() => onOpenChange(false)}>
+              Close
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
