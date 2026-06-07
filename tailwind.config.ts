@@ -18,6 +18,10 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+				display: ['Fraunces', 'ui-serif', 'Georgia', 'serif'],
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
@@ -84,11 +88,40 @@ export default {
 					to: {
 						height: '0'
 					}
+				},
+				'float-slow': {
+					'0%, 100%': { transform: 'translate3d(0, 0, 0) scale(1)' },
+					'50%': { transform: 'translate3d(0, -24px, 0) scale(1.06)' }
+				},
+				'float-slower': {
+					'0%, 100%': { transform: 'translate3d(0, 0, 0) scale(1.04)' },
+					'50%': { transform: 'translate3d(0, 20px, 0) scale(0.98)' }
+				},
+				'shimmer': {
+					'100%': { transform: 'translateX(100%)' }
+				},
+				'gradient-pan': {
+					'0%, 100%': { 'background-position': '0% 50%' },
+					'50%': { 'background-position': '100% 50%' }
+				},
+				'rise': {
+					'0%': { opacity: '0', transform: 'translateY(14px)' },
+					'100%': { opacity: '1', transform: 'translateY(0)' }
+				},
+				'pulse-ring': {
+					'0%': { transform: 'scale(0.9)', opacity: '0.7' },
+					'70%, 100%': { transform: 'scale(1.5)', opacity: '0' }
 				}
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
-				'accordion-up': 'accordion-up 0.2s ease-out'
+				'accordion-up': 'accordion-up 0.2s ease-out',
+				'float-slow': 'float-slow 14s ease-in-out infinite',
+				'float-slower': 'float-slower 18s ease-in-out infinite',
+				'shimmer': 'shimmer 2s infinite',
+				'gradient-pan': 'gradient-pan 6s ease infinite',
+				'rise': 'rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both',
+				'pulse-ring': 'pulse-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite'
 			}
 		}
 	},
