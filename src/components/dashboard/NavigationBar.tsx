@@ -20,11 +20,14 @@ export function NavigationBar() {
   
   return (
     <>
-      <div className="fixed top-0 right-0 z-50 bg-background p-2 flex items-center gap-2">
+      <div className="fixed top-0 right-0 z-50 bg-background/80 backdrop-blur-sm rounded-bl-xl p-2 pt-safe pr-safe flex items-center gap-2">
         <NotificationBell />
       </div>
-      <div className="fixed bottom-0 left-0 right-0 bg-background border-t border-border py-2 px-4">
-        <div className="flex justify-around items-center">
+      <nav
+        aria-label="Primary"
+        className="fixed bottom-0 left-0 right-0 z-40 bg-background border-t border-border pt-2 pb-safe-nav px-4"
+      >
+        <div className="flex justify-around items-center max-w-md mx-auto">
           <NavItem 
             icon={<Home className={`w-6 h-6 ${isActive('/dashboard') ? 'text-primary fill-primary/20' : 'text-muted-foreground'}`} />} 
             label="Home" 
@@ -38,8 +41,10 @@ export function NavigationBar() {
             active={isActive('/micronutrients')}
           />
           <div className="relative flex flex-col items-center justify-center">
-            <button 
-              className="bg-primary text-primary-foreground rounded-full w-14 h-14 flex items-center justify-center shadow-lg -mt-5"
+            <button
+              type="button"
+              aria-label="Generate a recipe from a photo"
+              className="bg-primary text-primary-foreground rounded-full w-14 h-14 flex items-center justify-center shadow-lg -mt-5 transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               onClick={handleCameraClick}
             >
               <Camera className="w-7 h-7" />
@@ -58,9 +63,9 @@ export function NavigationBar() {
             active={isActive('/goals')}
           />
         </div>
-      </div>
-      
-      <FeatureSelectionDialog 
+      </nav>
+
+      <FeatureSelectionDialog
         open={featureDialogOpen} 
         onOpenChange={setFeatureDialogOpen}
       />
@@ -77,9 +82,12 @@ interface NavItemProps {
 
 function NavItem({ icon, label, onClick, active }: NavItemProps) {
   return (
-    <button 
-      className="flex flex-col items-center justify-center w-16" 
+    <button
+      type="button"
+      aria-label={label}
+      aria-current={active ? "page" : undefined}
       onClick={onClick}
+      className="flex flex-col items-center justify-center w-16 min-h-[44px] rounded-lg transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {icon}
       <span className={`text-xs mt-1 ${active ? 'text-primary font-medium' : 'text-muted-foreground'}`}>
