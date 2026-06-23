@@ -26,6 +26,12 @@ import { supabase } from "@/integrations/supabase/client";
 import KeyFeatures from "@/components/KeyFeatures";
 import FeaturedFeature from "@/components/FeaturedFeature";
 import { Card, CardContent } from "@/components/ui/card";
+import MarketingNav from "@/components/marketing/MarketingNav";
+import ScrollProgress from "@/components/marketing/ScrollProgress";
+import RecipeLoadingOverlay from "@/components/marketing/RecipeLoadingOverlay";
+import SkipToContent from "@/components/SkipToContent";
+import HeroVariantB from "@/components/HeroVariantB";
+import { useVariant } from "@/hooks/useVariant";
 
 interface RecipeCard {
   card: number;
@@ -72,6 +78,7 @@ const Index = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user, hasActiveSubscription, hasUsedFreeGeneration, setHasUsedFreeGeneration } = useAuth();
+  const variant = useVariant();
   const [isLoading, setIsLoading] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -301,6 +308,18 @@ const Index = () => {
     }
   };
 
+  // Shared by both landing variants: gate the upload picker behind auth.
+  const handleUploadLabelClick = (e: React.MouseEvent) => {
+    if (!user) {
+      e.preventDefault();
+      toast({
+        title: "Authentication required",
+        description: "Please sign in to upload your fridge photo.",
+      });
+      navigate("/auth");
+    }
+  };
+
   const scrollToPricing = () => {
     const pricingSection = document.getElementById('pricing');
     if (pricingSection) {
@@ -325,37 +344,10 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-green-50 to-white">
-      <div className="fixed top-0 right-0 p-4 z-50 flex space-x-2">
-        {user ? (
-          <Button 
-            onClick={() => navigate("/dashboard")}
-            variant="outline"
-            className={`bg-white flex items-center ${hasActiveSubscription ? 'border-green-300' : ''}`}
-          >
-            {hasActiveSubscription && (
-              <Crown className="mr-1 h-4 w-4 text-green-600" />
-            )}
-            <User className="mr-1 h-4 w-4" />
-            {hasActiveSubscription ? 'Premium Dashboard' : 'Dashboard'}
-          </Button>
-        ) : (
-          <Button 
-            onClick={() => navigate("/auth")}
-            variant="outline"
-            className="bg-white"
-          >
-            Sign In
-          </Button>
-        )}
-        
-        <Button 
-          onClick={scrollToPricing}
-          variant="outline"
-          className="bg-white"
-        >
-          Pricing
-        </Button>
-      </div>
+      <SkipToContent />
+      <ScrollProgress />
+      <MarketingNav />
+      <RecipeLoadingOverlay open={isLoading} />
 
       <AnimatePresence>
         {showFlashcards && recipeData && (
@@ -366,6 +358,9 @@ const Index = () => {
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Recipe cards"
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: "spring", damping: 20 }}
@@ -384,9 +379,9 @@ const Index = () => {
               <div className="grid md:grid-cols-2 h-full">
                 {currentCardIndex === 0 && (
                   <div className="h-full max-h-96 md:max-h-full overflow-hidden">
-                    <img 
+                    <img
                       src={recipeData.recipe.recipe_image}
-                      alt="Recipe" 
+                      alt={`Finished dish: ${recipeData.recipe.cards?.[0]?.content ?? "generated recipe"}`}
                       className="object-cover w-full h-full"
                     />
                   </div>
@@ -432,7 +427,7 @@ const Index = () => {
                   <ChevronLeft className="mr-2 h-4 w-4" /> Previous
                 </Button>
                 
-                <div className="flex space-x-1">
+                <div className="flex space-x-1" aria-hidden="true">
                   {recipeData.recipe.cards.map((_, index) => (
                     <div 
                       key={index}
@@ -455,8 +450,29 @@ const Index = () => {
         )}
       </AnimatePresence>
 
-      <section className="relative py-20 md:py-32 overflow-hidden">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1606787366850-de6330128bfc?q=80&w=2070')] bg-cover bg-center opacity-5"></div>
+      <main id="main-content" tabIndex={-1} className="outline-none">
+      {variant === "b" ? (
+        <HeroVariantB
+          isLoading={isLoading}
+          file={file}
+          previewUrl={previewUrl}
+          isDragging={isDragging}
+          user={user}
+          hasActiveSubscription={hasActiveSubscription}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          onFileChange={handleFileChange}
+          onUploadLabelClick={handleUploadLabelClick}
+          onDemoImage={handleDemoImage}
+          onSubmit={handleSubmit}
+        />
+      ) : (
+      <section className="relative pt-28 pb-20 md:pt-36 md:pb-32 overflow-hidden grain">
+        <div aria-hidden="true" className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1606787366850-de6330128bfc?q=80&w=2070')] bg-cover bg-center opacity-5"></div>
+        <div className="aurora animate-gradient-pan" aria-hidden="true" />
+        <div className="absolute -top-24 -left-16 h-72 w-72 rounded-full bg-green-300/30 blur-3xl animate-float-slow" aria-hidden="true" />
+        <div className="absolute top-40 -right-20 h-80 w-80 rounded-full bg-emerald-200/40 blur-3xl animate-float-slower" aria-hidden="true" />
         <div className="container mx-auto px-4 relative z-10">
           <motion.div 
             initial={{ opacity: 0 }}
@@ -464,7 +480,11 @@ const Index = () => {
             transition={{ duration: 0.7 }}
             className="max-w-4xl mx-auto text-center"
           >
-            <span className="inline-block px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium mb-4">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/70 backdrop-blur border border-green-200 text-green-700 rounded-full text-sm font-medium mb-5 shadow-sm">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75 animate-ping" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-green-600" />
+              </span>
               Introducing Fridge-to-Feast
               {hasActiveSubscription && (
                 <span className="ml-2 inline-flex items-center bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs">
@@ -479,7 +499,7 @@ const Index = () => {
               transition={{ delay: 0.2, duration: 0.7 }}
               className="text-5xl md:text-6xl font-bold tracking-tight text-gray-900 mb-6"
             >
-              Transform Your <span className="text-green-600">Fridge Contents</span> Into Delicious Meals
+              Transform Your <span className="text-gradient-green">Fridge Contents</span> Into Delicious Meals
               {hasActiveSubscription && (
                 <span className="inline-block ml-2">
                   <Sparkles className="h-8 w-8 inline text-green-500" />
@@ -577,9 +597,9 @@ const Index = () => {
                     <Label className="text-gray-700">Preview</Label>
                     <div className="border border-gray-200 rounded-xl h-52 flex items-center justify-center bg-gray-50 overflow-hidden">
                       {previewUrl ? (
-                        <img 
-                          src={previewUrl} 
-                          alt="Preview" 
+                        <img
+                          src={previewUrl}
+                          alt="Preview of the fridge photo you selected"
                           className="object-cover w-full h-full"
                         />
                       ) : (
@@ -593,10 +613,10 @@ const Index = () => {
                 </div>
               </div>
               
-              <Button 
+              <Button
                 onClick={handleSubmit}
                 disabled={isLoading}
-                className="w-full py-6 text-lg font-medium bg-green-600 hover:bg-green-700 text-white"
+                className="cta-glow w-full py-6 text-lg font-medium bg-green-600 hover:bg-green-700 text-white"
               >
                 {isLoading ? (
                   "Processing your ingredients... (This may take 30+ seconds)"
@@ -610,8 +630,11 @@ const Index = () => {
           </motion.div>
         </div>
       </section>
+      )}
 
-      <KeyFeatures />
+      <div id="features" className="scroll-mt-20">
+        <KeyFeatures />
+      </div>
 
       <FeaturedFeature
         title="Snap & Cook: From Fridge to Feast in Seconds"
@@ -635,9 +658,9 @@ const Index = () => {
         imageAlt="App gamification features"
       />
 
-      <section className="py-24 bg-white">
+      <section id="process" className="py-24 bg-white scroll-mt-20">
         <div className="container mx-auto px-4">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -680,9 +703,12 @@ const Index = () => {
               <motion.div
                 key={index}
                 variants={item}
-                className="bg-green-50 rounded-2xl p-8 hover:shadow-md transition-shadow"
+                className="lift group relative bg-green-50 rounded-2xl p-8 border border-green-100/60"
               >
-                <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-6 shadow-sm">
+                <span className="absolute top-6 right-7 font-display text-5xl font-semibold text-green-600/15 select-none">
+                  {index + 1}
+                </span>
+                <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mb-6 shadow-sm transition-transform group-hover:-translate-y-1 group-hover:rotate-3">
                   {step.icon}
                 </div>
                 <h3 className="text-xl font-semibold mb-3 text-gray-800">{step.title}</h3>
@@ -693,9 +719,9 @@ const Index = () => {
         </div>
       </section>
 
-      <section className="py-24 bg-white">
+      <section id="showcase" className="py-24 bg-white scroll-mt-20">
         <div className="container mx-auto px-4">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -743,13 +769,14 @@ const Index = () => {
               <motion.div
                 key={index}
                 variants={item}
-                className="rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow bg-white"
+                className="lift group rounded-xl overflow-hidden shadow-sm bg-white border border-gray-100"
               >
-                <div className="h-52 overflow-hidden">
-                  <img 
-                    src={recipeItem.image} 
-                    alt={recipeItem.title} 
-                    className="w-full h-full object-cover transition-transform hover:scale-105 duration-500"
+                <div className="h-52 overflow-hidden relative">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity z-10" />
+                  <img
+                    src={recipeItem.image}
+                    alt={recipeItem.title}
+                    className="w-full h-full object-cover transition-transform group-hover:scale-110 duration-700"
                   />
                 </div>
                 <div className="p-4">
@@ -905,6 +932,7 @@ const Index = () => {
           <PricingSection />
         </div>
       </section>
+      </main>
 
       <footer className="bg-gray-900 text-gray-300">
         <div className="container mx-auto px-4 py-12">
