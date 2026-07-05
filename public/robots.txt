@@ -1,0 +1,17 @@
+# Fridge-to-Feast — https://mealgenerator.app
+# Public marketing pages are crawlable; authenticated app screens are not useful to index.
+
+User-agent: *
+Allow: /$
+Allow: /home
+Disallow: /auth
+Disallow: /dashboard
+Disallow: /recipes
+Disallow: /goals
+Disallow: /settings
+Disallow: /micronutrients
+Disallow: /micronutrient-tracking
+Disallow: /payment-callback
+Disallow: /payment-fallback
+
+Sitemap: https://mealgenerator.app/sitemap.xml

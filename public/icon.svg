@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Fridge-to-Feast">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1FB055"/>
+      <stop offset="1" stop-color="#158043"/>
+    </linearGradient>
+    <linearGradient id="carrot" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#F0821E"/>
+      <stop offset="1" stop-color="#FBAF4B"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g transform="rotate(-45 256 256)">
+    <!-- carrot body -->
+    <path d="M256 176
+             C300 176 332 208 332 252
+             L268 452
+             C264 464 248 464 244 452
+             L180 252
+             C180 208 212 176 256 176 Z"
+          fill="url(#carrot)"/>
+    <!-- carrot ridges -->
+    <g stroke="#D96E12" stroke-width="7" stroke-linecap="round" opacity="0.55">
+      <line x1="216" y1="248" x2="248" y2="236"/>
+      <line x1="232" y1="308" x2="266" y2="296"/>
+      <line x1="244" y1="368" x2="276" y2="356"/>
+    </g>
+    <!-- leaves -->
+    <g fill="#2FBF63">
+      <path d="M256 190 C238 150 236 120 252 92 C268 118 266 152 256 190 Z"/>
+      <path d="M256 190 C212 168 190 146 186 112 C222 126 246 154 256 190 Z"/>
+      <path d="M256 190 C300 168 322 146 326 112 C290 126 266 154 256 190 Z"/>
+    </g>
+  </g>
+</svg>
