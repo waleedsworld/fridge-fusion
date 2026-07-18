@@ -78,20 +78,55 @@ const Index = () => {
   const [recipeData, setRecipeData] = useState<any | null>(null);
   const [showFlashcards, setShowFlashcards] = useState(false);
   const [currentCardIndex, setCurrentCardIndex] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const loadImageFile = (selectedFile: File) => {
+    if (!selectedFile.type.startsWith("image/")) {
+      toast({
+        title: "Unsupported file",
+        description: "Please choose a JPEG or PNG image of your fridge.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setFile(selectedFile);
+    const fileReader = new FileReader();
+    fileReader.onload = (e) => {
+      setPreviewUrl(e.target?.result as string);
+    };
+    fileReader.readAsDataURL(selectedFile);
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!checkAuthAndProceed(() => {})) {
       return;
     }
-    
+
     const selectedFile = e.target.files?.[0];
     if (selectedFile) {
-      setFile(selectedFile);
-      const fileReader = new FileReader();
-      fileReader.onload = (e) => {
-        setPreviewUrl(e.target?.result as string);
-      };
-      fileReader.readAsDataURL(selectedFile);
+      loadImageFile(selectedFile);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    if (!isDragging) setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (!checkAuthAndProceed(() => {})) {
+      return;
+    }
+    const droppedFile = e.dataTransfer.files?.[0];
+    if (droppedFile) {
+      loadImageFile(droppedFile);
     }
   };
 
@@ -339,6 +374,7 @@ const Index = () => {
               <div className="flex justify-end p-4 absolute top-0 right-0 z-10">
                 <button
                   onClick={closeFlashcards}
+                  aria-label="Close recipe cards"
                   className="bg-white rounded-full p-2 shadow-md hover:bg-gray-100 transition-colors"
                 >
                   <X className="h-6 w-6 text-gray-700" />
@@ -489,7 +525,16 @@ const Index = () => {
                 <div className="grid gap-6 md:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="fridge-photo" className="text-gray-700">Choose an image</Label>
-                    <div className="border-2 border-dashed border-gray-200 rounded-xl p-8 h-52 flex flex-col items-center justify-center text-center transition-all hover:border-green-300 cursor-pointer">
+                    <div
+                      onDragOver={handleDragOver}
+                      onDragLeave={handleDragLeave}
+                      onDrop={handleDrop}
+                      className={`border-2 border-dashed rounded-xl p-8 h-52 flex flex-col items-center justify-center text-center transition-all cursor-pointer ${
+                        isDragging
+                          ? "border-green-500 bg-green-50 scale-[1.01]"
+                          : "border-gray-200 hover:border-green-300"
+                      }`}
+                    >
                       <Input
                         type="file"
                         id="fridge-photo"
@@ -513,7 +558,7 @@ const Index = () => {
                       >
                         <Upload className="h-10 w-10 text-green-500 mb-3" />
                         <span className="text-gray-800 font-medium">
-                          {file ? file.name : "Drag & drop or click to browse"}
+                          {isDragging ? "Drop it like it's hot!" : file ? file.name : "Drag & drop or click to browse"}
                         </span>
                         <span className="text-sm text-gray-500 mt-1">
                           {file ? `${(file.size / (1024 * 1024)).toFixed(2)} MB` : "Or use our demo image"}
@@ -860,6 +905,62 @@ const Index = () => {
           <PricingSection />
         </div>
       </section>
+
+      <footer className="bg-gray-900 text-gray-300">
+        <div className="container mx-auto px-4 py-12">
+          <div className="grid gap-8 md:grid-cols-3">
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <UtensilsCrossed className="h-6 w-6 text-green-500" />
+                <span className="text-xl font-bold text-white">Fridge-to-Feast</span>
+              </div>
+              <p className="text-sm text-gray-400 max-w-xs">
+                Snap your fridge, skip the food waste, and let a little AI kitchen wizardry
+                turn "there's nothing to eat" into dinner.
+              </p>
+            </div>
+
+            <div>
+              <h4 className="text-white font-semibold mb-3">Explore</h4>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <button onClick={() => navigate("/dashboard")} className="hover:text-green-400 transition-colors">
+                    Dashboard
+                  </button>
+                </li>
+                <li>
+                  <button onClick={() => navigate("/recipes")} className="hover:text-green-400 transition-colors">
+                    Recipes
+                  </button>
+                </li>
+                <li>
+                  <button onClick={scrollToPricing} className="hover:text-green-400 transition-colors">
+                    Pricing
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="text-white font-semibold mb-3">Get cooking</h4>
+              <p className="text-sm text-gray-400 mb-4">
+                No more staring blankly into the fridge. Upload a photo and get a recipe in seconds.
+              </p>
+              <Button
+                onClick={() => navigate(user ? "/dashboard" : "/auth")}
+                className="bg-green-600 hover:bg-green-700 text-white"
+              >
+                {user ? "Open Dashboard" : "Get Started Free"}
+              </Button>
+            </div>
+          </div>
+
+          <div className="border-t border-gray-800 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-500">
+            <p>&copy; {new Date().getFullYear()} Fridge-to-Feast. Cooked up with fresh ingredients.</p>
+            <p>Made for people who hate wasting food.</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };
